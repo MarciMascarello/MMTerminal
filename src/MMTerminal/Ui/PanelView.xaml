@@ -1,0 +1,75 @@
+<UserControl x:Class="MMTerminal.Ui.PanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:MMTerminal.Core"
+             xmlns:models="clr-namespace:MMTerminal.Models">
+    <DockPanel>
+        <!-- Tab strip, with the panel's own buttons at the right -->
+        <DockPanel DockPanel.Dock="Top" Height="34" Background="{DynamicResource Bg}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,6,0">
+                <Button x:Name="SyncButton" Style="{StaticResource ChipButton}" Margin="0,0,6,0" Click="Sync_Click"
+                        ToolTip="{l:T 'MultiExec: este painel recebe o que é digitado nos outros painéis sincronizados. Clique para isolar o painel.'}"/>
+                <Button x:Name="FullScreenButton" Style="{StaticResource SmallIconButton}" Content="&#xE740;" Click="FullScreen_Click"
+                        ToolTip="{l:T 'Tela cheia (F11)'}" Visibility="Collapsed"/>
+                <Button x:Name="DetachButton" Style="{StaticResource SmallIconButton}" Content="&#xE8A7;" Click="Detach_Click"
+                        ToolTip="{l:T 'Destacar o painel numa janela própria (outro monitor, tela cheia)'}"/>
+            </StackPanel>
+            <ListBox x:Name="TabStrip" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
+                     Background="Transparent" BorderThickness="0" Padding="0" Focusable="False"
+                     ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     SelectionChanged="TabStrip_SelectionChanged"
+                     AllowDrop="True" DragOver="TabStrip_DragOver" DragLeave="TabStrip_DragLeave" Drop="TabStrip_Drop">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Focusable" Value="False"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="bd" Background="Transparent" Height="34" Padding="10,0,6,0"
+                                            BorderThickness="0,2,0,0" BorderBrush="Transparent">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Surface}"/>
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <EventSetter Event="PreviewMouseDown" Handler="TabItem_PreviewMouseDown"/>
+                        <EventSetter Event="PreviewMouseMove" Handler="TabItem_PreviewMouseMove"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:TabModel}">
+                        <StackPanel Orientation="Horizontal" ToolTip="{Binding ToolTip}">
+                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource BadgeTemplate}"
+                                            Margin="0,0,8,0" Focusable="False"/>
+                            <TextBlock Text="{Binding Title}" MaxWidth="200" TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource Text}" VerticalAlignment="Center"/>
+                            <Button Style="{StaticResource TabCloseButton}" Content="&#xE711;" Margin="8,0,0,0"
+                                    ToolTip="{l:T 'Fechar (Ctrl+Shift+W)'}" Click="CloseTab_Click"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- Every tab's frame lives here for the panel's whole life; only its grid cell / visibility changes. -->
+        <Grid x:Name="FrameHost" Background="{DynamicResource Surface}">
+            <TextBlock x:Name="EmptyText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15"
+                       Foreground="{DynamicResource Muted}" TextAlignment="Center" LineHeight="22"
+                       Text="{l:T 'Painel vazio.&#x0a;Abra uma sessão, ou mova uma aba para cá (botão direito na aba).'}"/>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,84 @@
+<Window x:Class="MMTerminal.Ui.FontPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:MMTerminal.Core"
+        Title="{l:T 'Fonte do terminal'}" Width="460" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Icon="pack://application:,,,/Assets/mmterminal.ico" Background="{DynamicResource Panel}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI" FontSize="13">
+    <StackPanel Margin="20,14,20,16">
+        <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" Tag="{l:T 'Buscar fonte instalada…'}"
+                 TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"/>
+
+        <Border Margin="0,8,0,0" Height="230" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="4"
+                Background="{DynamicResource Input}">
+            <ListBox x:Name="FontList" Background="Transparent" BorderThickness="0" Padding="2"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="FontList_SelectionChanged">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="bd" Background="Transparent" CornerRadius="3" Padding="8,4">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Tag}" FontSize="11" Foreground="{DynamicResource Muted}"
+                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            <!-- Each name drawn in its own font. -->
+                            <TextBlock Text="{Binding Name}" FontFamily="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <CheckBox x:Name="ShowAllBox" Margin="0,8,0,0" Foreground="{DynamicResource Muted}"
+                  Content="{l:T 'Mostrar também fontes não monoespaçadas'}" Checked="ShowAll_Changed" Unchecked="ShowAll_Changed"/>
+
+        <DockPanel Margin="0,12,0,0">
+            <TextBlock Text="{l:T 'Tamanho'}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Button Style="{StaticResource IconButton}" Content="&#xE738;" Width="30" Height="30" FontSize="12" Click="Smaller_Click"
+                    ToolTip="{l:T 'Menor'}"/>
+            <TextBox x:Name="SizeBox" Style="{StaticResource SearchBox}" Width="54" Margin="6,0" TextAlignment="Center"
+                     TextChanged="SizeBox_TextChanged"/>
+            <Button Style="{StaticResource IconButton}" Content="&#xE710;" Width="30" Height="30" FontSize="12" Click="Larger_Click"
+                    ToolTip="{l:T 'Maior'}"/>
+            <TextBlock Text="px" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Muted}"/>
+        </DockPanel>
+
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{l:T 'Prévia'}"/>
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                CornerRadius="4" Padding="12,10">
+            <TextBlock x:Name="Preview" TextWrapping="NoWrap" LineHeight="20"/>
+        </Border>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Muted}"
+                   Text="{l:T 'A mudança aparece nos terminais abertos enquanto você escolhe.'}"/>
+
+        <DockPanel Margin="0,18,0,0">
+            <Button DockPanel.Dock="Left" Style="{StaticResource DialogButton}" Content="{l:T 'Restaurar padrão'}" Margin="0"
+                    Click="Reset_Click"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource DialogButton}" Content="{l:T 'Cancelar'}" IsCancel="True"/>
+                <Button Style="{StaticResource AccentButton}" Content="{l:T 'Aplicar'}" IsDefault="True" Click="Apply_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </StackPanel>
+</Window>
